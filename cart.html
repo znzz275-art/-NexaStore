@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart — NexaStore</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<nav class="nav" id="main-nav"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Cart</div>
+    <h1>Shopping Cart</h1>
+    <p id="cartSubtitle">Your items</p>
+  </div>
+</div>
+
+<div class="container" style="margin-bottom:80px">
+  <div id="cartEmpty" class="empty-cart" style="display:none">
+    <div class="empty-icon">🛒</div>
+    <h3>Your cart is empty</h3>
+    <p>Add some amazing products to get started!</p>
+    <a href="products.html" class="btn btn-primary btn-lg">Browse Products</a>
+  </div>
+
+  <div class="cart-grid" id="cartMain">
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <h3 style="font-size:18px">Items (<span id="itemCount">0</span>)</h3>
+        <button class="btn btn-ghost btn-sm" onclick="clearAllCart()">Clear All</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+    </div>
+
+    <div>
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row">
+          <span>Subtotal</span><span id="subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span><span id="shipping">Free</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax (8%)</span><span id="tax">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <label for="couponInput" style="font-size:13px">Coupon Code</label>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input type="text" id="couponInput" placeholder="Enter code" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;color:var(--text);font-size:13px;outline:none">
+          <button class="btn btn-ghost btn-sm" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span><span id="totalPrice">$0.00</span>
+        </div>
+        <a href="checkout.html" class="btn btn-primary btn-lg" style="width:100%;margin-top:20px;text-align:center">Proceed to Checkout →</a>
+        <a href="products.html" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;text-align:center">Continue Shopping</a>
+      </div>
+
+      <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+        <h4 style="font-size:14px;margin-bottom:12px">We Accept</h4>
+        <div style="display:flex;gap:8px;font-size:24px">💳 🏦 📱 💰</div>
+        <p style="font-size:12px;color:var(--text2);margin-top:10px">SSL encrypted & secure payment</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="main-footer"></footer>
+
+<script src="assets/js/store.js"></script>
+<script>
+let couponDiscount = 0;
+
+function renderCart() {
+  const cart = Store.getCart();
+  const cartMain = document.getElementById('cartMain');
+  const cartEmpty = document.getElementById('cartEmpty');
+
+  if (cart.length === 0) {
+    cartMain.style.display = 'none';
+    cartEmpty.style.display = 'block';
+    return;
+  }
+
+  cartMain.style.display = 'grid';
+  cartEmpty.style.display = 'none';
+
+  document.getElementById('itemCount').textContent = cart.reduce((s,i) => s+i.qty, 0);
+  document.getElementById('cartSubtitle').textContent = `${cart.length} item type${cart.length !== 1 ? 's' : ''} in your cart`;
+
+  const items = document.getElementById('cartItems');
+  items.innerHTML = cart.map(item => {
+    const img = Array.isArray(item.images) ? item.images[0] : (item.images || '');
+    return `
+    <div class="cart-item" id="item-${item.id}">
+      <img class="cart-item-img" src="${img}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&q=80'">
+      <div>
+        <a href="product.html?id=${item.id}" style="text-decoration:none">
+          <div class="cart-item-name">${item.name}</div>
+        </a>
+        <div class="cart-item-cat">${item.category}</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+          <div class="qty-input" style="transform:scale(0.9);transform-origin:left">
+            <button class="qty-btn" onclick="updateItem('${item.id}', ${item.qty - 1})">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn" onclick="updateItem('${item.id}', ${item.qty + 1})">+</button>
+          </div>
+          <span style="font-size:13px;color:var(--text2)">× $${Number(item.price).toFixed(2)}</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+        <button class="cart-item-remove" onclick="removeItem('${item.id}')" title="Remove">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateTotals();
+}
+
+function updateTotals() {
+  const sub = Store.cartTotal();
+  const shipping = sub >= 50 ? 0 : 5.99;
+  const tax = sub * 0.08;
+  const discount = (sub * couponDiscount);
+  const total = sub + shipping + tax - discount;
+
+  document.getElementById('subtotal').textContent = `$${sub.toFixed(2)}`;
+  document.getElementById('shipping').textContent = shipping === 0 ? 'FREE 🎉' : `$${shipping.toFixed(2)}`;
+  document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+  document.getElementById('totalPrice').textContent = `$${Math.max(0, total).toFixed(2)}`;
+}
+
+function updateItem(id, qty) {
+  Store.updateQty(id, qty);
+  renderCart();
+}
+
+function removeItem(id) {
+  Store.removeFromCart(id);
+  Toast.show('Item removed from cart', 'info');
+  renderCart();
+}
+
+function clearAllCart() {
+  if (confirm('Remove all items from cart?')) {
+    Store.clearCart();
+    renderCart();
+  }
+}
+
+function applyCoupon() {
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  const coupons = { 'SAVE10': 0.10, 'NEXASTORE': 0.15, 'FIRST20': 0.20 };
+  if (coupons[code]) {
+    couponDiscount = coupons[code];
+    Toast.show(`Coupon applied! ${Math.round(couponDiscount * 100)}% off`, 'success');
+  } else {
+    Toast.show('Invalid coupon code', 'error');
+  }
+  updateTotals();
+}
+
+document.addEventListener('DOMContentLoaded', renderCart);
+</script>
+</body>
+</html>

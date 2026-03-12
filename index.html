@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexaStore — Premium E-Commerce</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav" id="main-nav"></nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-label"><span class="hero-label-dot"></span> New arrivals just dropped</div>
+        <h1>Shop the <span>Future</span> of Style & Tech</h1>
+        <p>Discover curated premium products — from cutting-edge electronics to timeless fashion. Fast shipping, easy returns, real quality.</p>
+        <div class="hero-actions">
+          <a href="products.html" class="btn btn-primary btn-lg">Shop Now →</a>
+          <a href="products.html?cat=electronics" class="btn btn-outline btn-lg">Electronics</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-num">50K+</div><div class="stat-label">Happy Customers</div></div>
+          <div><div class="stat-num">8K+</div><div class="stat-label">Products</div></div>
+          <div><div class="stat-num">4.9★</div><div class="stat-label">Average Rating</div></div>
+        </div>
+      </div>
+      <div class="hero-image-wrap" id="heroCards"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Shop by Category</h2>
+      <p>Explore our curated collections</p>
+    </div>
+    <div class="categories-grid">
+      <a href="products.html?cat=electronics" class="category-card">
+        <div class="category-icon">💻</div>
+        <div class="category-name">Electronics</div>
+        <div class="category-count" id="cat-electronics-count">Loading…</div>
+      </a>
+      <a href="products.html?cat=fashion" class="category-card">
+        <div class="category-icon">👟</div>
+        <div class="category-name">Fashion</div>
+        <div class="category-count" id="cat-fashion-count">Loading…</div>
+      </a>
+      <a href="products.html?cat=home" class="category-card">
+        <div class="category-icon">🏠</div>
+        <div class="category-name">Home & Kitchen</div>
+        <div class="category-count" id="cat-home-count">Loading…</div>
+      </a>
+      <a href="products.html?cat=health" class="category-card">
+        <div class="category-icon">💪</div>
+        <div class="category-name">Health</div>
+        <div class="category-count" id="cat-health-count">Loading…</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header section-header-row">
+      <div>
+        <h2>Featured Products</h2>
+        <p>Our most loved items this season</p>
+      </div>
+      <a href="products.html" class="btn btn-outline">View All →</a>
+    </div>
+    <div class="products-grid" id="featuredProducts">
+      <!-- loaded by JS -->
+      <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text2)">Loading products…</div>
+    </div>
+  </div>
+</section>
+
+<!-- BANNER -->
+<section class="section" style="padding:0">
+  <div class="container">
+    <div style="background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border2);border-radius:var(--radius);padding:60px 48px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;background-image:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(124,92,252,0.15) 0%,transparent 70%)">
+      <div>
+        <div class="badge badge-hot" style="margin-bottom:16px">Limited Time Offer</div>
+        <h2 style="font-size:clamp(28px,4vw,44px);margin-bottom:12px">Up to <span style="color:var(--accent2)">40% OFF</span><br>on Electronics</h2>
+        <p style="color:var(--text2);max-width:400px;margin-bottom:28px">Don't miss out on our biggest sale of the season. Premium tech at unbeatable prices.</p>
+        <a href="products.html?cat=electronics" class="btn btn-primary btn-lg">Shop Electronics →</a>
+      </div>
+      <div style="font-size:100px;opacity:0.2">⚡</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEW ARRIVALS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header section-header-row">
+      <div>
+        <h2>New Arrivals</h2>
+        <p>Fresh picks added this week</p>
+      </div>
+      <a href="products.html?sort=newest" class="btn btn-outline">See All New →</a>
+    </div>
+    <div class="products-grid" id="newArrivals"></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+      <div style="text-align:center;padding:32px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+        <div style="font-size:36px;margin-bottom:12px">🚚</div>
+        <h4 style="margin-bottom:6px">Free Shipping</h4>
+        <p style="color:var(--text2);font-size:13px">On orders over $50 worldwide</p>
+      </div>
+      <div style="text-align:center;padding:32px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+        <div style="font-size:36px;margin-bottom:12px">🔄</div>
+        <h4 style="margin-bottom:6px">Easy Returns</h4>
+        <p style="color:var(--text2);font-size:13px">30-day hassle-free returns</p>
+      </div>
+      <div style="text-align:center;padding:32px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+        <div style="font-size:36px;margin-bottom:12px">🔒</div>
+        <h4 style="margin-bottom:6px">Secure Payment</h4>
+        <p style="color:var(--text2);font-size:13px">256-bit SSL encryption</p>
+      </div>
+      <div style="text-align:center;padding:32px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+        <div style="font-size:36px;margin-bottom:12px">💬</div>
+        <h4 style="margin-bottom:6px">24/7 Support</h4>
+        <p style="color:var(--text2);font-size:13px">Always here when you need us</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="main-footer"></footer>
+
+<script src="assets/js/store.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const products = await Store.getProducts();
+
+  // Category counts
+  ['electronics','fashion','home','health'].forEach(cat => {
+    const el = document.getElementById(`cat-${cat}-count`);
+    if (el) {
+      const count = products.filter(p => p.category === cat).length;
+      el.textContent = `${count} Products`;
+    }
+  });
+
+  // Hero cards
+  const heroCards = document.getElementById('heroCards');
+  const featured3 = products.slice(0, 3);
+  if (heroCards && featured3.length) {
+    heroCards.innerHTML = featured3.map((p, i) => `
+      <div class="hero-card" onclick="location.href='product.html?id=${p.id}'" ${i === 0 ? '' : ''}>
+        <img src="${p.images[0]}" alt="${p.name}" loading="lazy">
+        <div class="hero-card-info">
+          <h4>${p.name.length > 30 ? p.name.slice(0,30)+'…' : p.name}</h4>
+          <p>$${Number(p.price).toFixed(2)}</p>
+        </div>
+      </div>`).join('');
+  }
+
+  // Featured products (best sellers + top rated)
+  const featuredEl = document.getElementById('featuredProducts');
+  const featured = products.filter(p => p.badge).slice(0, 4);
+  featuredEl.innerHTML = featured.map(renderProductCard).join('');
+
+  // New arrivals
+  const newEl = document.getElementById('newArrivals');
+  const sorted = [...products].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  newEl.innerHTML = sorted.slice(0, 4).map(renderProductCard).join('');
+});
+</script>
+</body>
+</html>

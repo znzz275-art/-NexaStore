@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — NexaStore</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<nav class="nav" id="main-nav"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="cart.html">Cart</a> › Checkout</div>
+    <h1>Checkout</h1>
+    <p>Complete your order securely</p>
+  </div>
+</div>
+
+<div class="container" style="margin-bottom:80px">
+  <div id="orderSuccess" style="display:none"></div>
+
+  <div id="checkoutForm">
+    <div class="checkout-grid">
+      <div>
+        <!-- Contact -->
+        <div class="form-section">
+          <h3><span class="step-num">1</span> Contact Information</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" id="firstName" placeholder="John" required>
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" id="lastName" placeholder="Doe" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="john@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="+1 (555) 000-0000">
+          </div>
+        </div>
+
+        <!-- Shipping -->
+        <div class="form-section">
+          <h3><span class="step-num">2</span> Shipping Address</h3>
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" id="address" placeholder="123 Main Street" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" id="city" placeholder="New York" required>
+            </div>
+            <div class="form-group">
+              <label>State/Province</label>
+              <input type="text" id="state" placeholder="NY" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ZIP / Postal Code</label>
+              <input type="text" id="zip" placeholder="10001" required>
+            </div>
+            <div class="form-group">
+              <label>Country</label>
+              <select id="country">
+                <option>United States</option>
+                <option>Canada</option>
+                <option>United Kingdom</option>
+                <option>Australia</option>
+                <option>Germany</option>
+                <option>France</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment -->
+        <div class="form-section">
+          <h3><span class="step-num">3</span> Payment Details</h3>
+          <div style="display:flex;gap:10px;margin-bottom:20px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;background:var(--bg2);border:2px solid var(--accent);border-radius:var(--radius-sm);padding:12px 16px">
+              <input type="radio" name="payMethod" value="card" checked style="accent-color:var(--accent)">
+              <span>💳 Credit Card</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;background:var(--bg2);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px">
+              <input type="radio" name="payMethod" value="paypal" style="accent-color:var(--accent)">
+              <span>🏦 PayPal</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;background:var(--bg2);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px">
+              <input type="radio" name="payMethod" value="crypto" style="accent-color:var(--accent)">
+              <span>₿ Crypto</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Expiry Date</label>
+              <input type="text" id="cardExp" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="text" id="cardCvv" placeholder="123" maxlength="4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Name on Card</label>
+            <input type="text" id="cardName" placeholder="JOHN DOE">
+          </div>
+          <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:var(--radius-sm);padding:12px 16px;font-size:13px;color:var(--green);display:flex;gap:8px;align-items:center">
+            🔒 Your payment information is encrypted and secure (simulation only — no real charges)
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary Sidebar -->
+      <div>
+        <div class="cart-summary" style="position:sticky;top:90px">
+          <h3>Order Summary</h3>
+          <div id="checkoutItems" style="margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:16px"></div>
+          <div class="summary-row"><span>Subtotal</span><span id="sub2">$0.00</span></div>
+          <div class="summary-row"><span>Shipping</span><span id="ship2">Free</span></div>
+          <div class="summary-row"><span>Tax (8%)</span><span id="tax2">$0.00</span></div>
+          <div class="summary-row total"><span>Total</span><span id="total2">$0.00</span></div>
+          <button class="btn btn-primary btn-lg" style="width:100%;margin-top:24px" onclick="placeOrder()">
+            🔒 Place Order
+          </button>
+          <p style="font-size:12px;color:var(--text3);text-align:center;margin-top:12px">By placing your order you agree to our Terms & Privacy Policy</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="main-footer"></footer>
+
+<script src="assets/js/store.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const cart = Store.getCart();
+  if (!cart.length) { location.href = 'cart.html'; return; }
+
+  const itemsEl = document.getElementById('checkoutItems');
+  itemsEl.innerHTML = cart.map(i => {
+    const img = Array.isArray(i.images) ? i.images[0] : i.images;
+    return `
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+      <img src="${img}" style="width:50px;height:40px;object-fit:cover;border-radius:8px" onerror="this.src='https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=100&q=60'">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${i.name.length > 28 ? i.name.slice(0,28)+'…' : i.name}</div>
+        <div style="font-size:12px;color:var(--text2)">Qty: ${i.qty}</div>
+      </div>
+      <div style="font-size:14px;font-weight:700">$${(i.price * i.qty).toFixed(2)}</div>
+    </div>`;
+  }).join('');
+
+  const sub = Store.cartTotal();
+  const shipping = sub >= 50 ? 0 : 5.99;
+  const tax = sub * 0.08;
+  const total = sub + shipping + tax;
+
+  document.getElementById('sub2').textContent = `$${sub.toFixed(2)}`;
+  document.getElementById('ship2').textContent = shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`;
+  document.getElementById('tax2').textContent = `$${tax.toFixed(2)}`;
+  document.getElementById('total2').textContent = `$${total.toFixed(2)}`;
+});
+
+function formatCard(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 16);
+  input.value = v.match(/.{1,4}/g)?.join(' ') || v;
+}
+
+function placeOrder() {
+  const required = ['firstName','lastName','email','address','city','state','zip'];
+  for (const id of required) {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) {
+      el.style.borderColor = 'var(--red)';
+      el.focus();
+      Toast.show('Please fill all required fields', 'error');
+      setTimeout(() => el.style.borderColor = '', 2000);
+      return;
+    }
+  }
+
+  const cart = Store.getCart();
+  const sub = Store.cartTotal();
+  const shipping = sub >= 50 ? 0 : 5.99;
+  const tax = sub * 0.08;
+
+  const order = {
+    customer: {
+      name: document.getElementById('firstName').value + ' ' + document.getElementById('lastName').value,
+      email: document.getElementById('email').value,
+      address: `${document.getElementById('address').value}, ${document.getElementById('city').value}, ${document.getElementById('state').value} ${document.getElementById('zip').value}`
+    },
+    items: cart,
+    subtotal: sub,
+    shipping,
+    tax,
+    total: sub + shipping + tax,
+    status: 'processing',
+    payMethod: document.querySelector('input[name="payMethod"]:checked')?.value
+  };
+
+  const orderId = Store.saveOrder(order);
+  Store.clearCart();
+
+  document.getElementById('checkoutForm').style.display = 'none';
+  const successEl = document.getElementById('orderSuccess');
+  successEl.style.display = 'block';
+  successEl.innerHTML = `
+    <div class="order-success" style="max-width:600px;margin:0 auto">
+      <div class="success-icon">🎉</div>
+      <h2>Order Placed Successfully!</h2>
+      <p>Thank you for your purchase. Your order <strong style="color:var(--accent2)">${orderId}</strong> has been confirmed.</p>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:16px 20px;margin:20px 0;text-align:left">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:6px">Confirmation sent to:</div>
+        <div style="font-weight:600">${document.getElementById('email')?.value || 'your email'}</div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="index.html" class="btn btn-primary btn-lg">Continue Shopping</a>
+        <a href="products.html" class="btn btn-outline btn-lg">Browse More</a>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products — NexaStore</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav" id="main-nav"></nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <span id="pageTitle">All Products</span></div>
+    <h1 id="headerTitle">All Products</h1>
+    <p id="headerSub">Discover our full collection</p>
+  </div>
+</div>
+
+<div class="container" style="margin-bottom:80px">
+  <div class="filters-bar" id="filtersBar">
+    <button class="filter-btn active" data-cat="all">All</button>
+    <button class="filter-btn" data-cat="electronics">Electronics</button>
+    <button class="filter-btn" data-cat="fashion">Fashion</button>
+    <button class="filter-btn" data-cat="home">Home</button>
+    <button class="filter-btn" data-cat="health">Health</button>
+    <select class="sort-select" id="sortSelect">
+      <option value="default">Sort: Default</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="rating">Top Rated</option>
+      <option value="newest">Newest</option>
+    </select>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+    <span id="resultsCount" style="color:var(--text2);font-size:14px">Loading…</span>
+  </div>
+
+  <div class="products-grid" id="productsGrid">
+    <div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text2)">Loading…</div>
+  </div>
+
+  <div id="noResults" style="display:none;text-align:center;padding:80px 20px">
+    <div style="font-size:60px;margin-bottom:20px;opacity:0.3">🔍</div>
+    <h3 style="font-size:24px;margin-bottom:10px">No products found</h3>
+    <p style="color:var(--text2);margin-bottom:24px">Try a different search or category</p>
+    <button class="btn btn-primary" onclick="resetFilters()">Reset Filters</button>
+  </div>
+</div>
+
+<footer id="main-footer"></footer>
+
+<script src="assets/js/store.js"></script>
+<script>
+let allProducts = [];
+let activeCat = 'all';
+let activeSort = 'default';
+let searchQuery = '';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // Parse URL params
+  const params = new URLSearchParams(location.search);
+  const cat = params.get('cat');
+  const q = params.get('q');
+  const sort = params.get('sort');
+
+  if (cat) { activeCat = cat; }
+  if (q) { searchQuery = q; }
+  if (sort) { activeSort = sort; }
+
+  // Update header
+  if (q) {
+    document.getElementById('headerTitle').textContent = `Search: "${q}"`;
+    document.getElementById('headerSub').textContent = 'Showing search results';
+    document.getElementById('pageTitle').textContent = `Search`;
+  } else if (cat) {
+    const labels = {electronics:'Electronics',fashion:'Fashion',home:'Home & Kitchen',health:'Health & Wellness'};
+    const label = labels[cat] || cat;
+    document.getElementById('headerTitle').textContent = label;
+    document.getElementById('pageTitle').textContent = label;
+  }
+
+  // Load products
+  allProducts = await Store.getProducts();
+  renderProducts();
+
+  // Set active filter button
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === activeCat);
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts();
+    });
+  });
+
+  // Sort
+  const sortSel = document.getElementById('sortSelect');
+  sortSel.value = activeSort;
+  sortSel.addEventListener('change', () => { activeSort = sortSel.value; renderProducts(); });
+});
+
+function renderProducts() {
+  let products = [...allProducts];
+  // Filter by category
+  if (activeCat !== 'all') products = products.filter(p => p.category === activeCat);
+  // Filter by search
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    products = products.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q) ||
+      (p.description && p.description.toLowerCase().includes(q))
+    );
+  }
+  // Sort
+  if (activeSort === 'price-asc') products.sort((a,b) => a.price - b.price);
+  else if (activeSort === 'price-desc') products.sort((a,b) => b.price - a.price);
+  else if (activeSort === 'rating') products.sort((a,b) => (b.rating||0) - (a.rating||0));
+  else if (activeSort === 'newest') products.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const grid = document.getElementById('productsGrid');
+  const noRes = document.getElementById('noResults');
+  const count = document.getElementById('resultsCount');
+
+  count.textContent = `${products.length} product${products.length !== 1 ? 's' : ''} found`;
+
+  if (products.length === 0) {
+    grid.innerHTML = '';
+    noRes.style.display = 'block';
+  } else {
+    noRes.style.display = 'none';
+    grid.innerHTML = products.map(renderProductCard).join('');
+  }
+}
+
+function resetFilters() {
+  activeCat = 'all';
+  activeSort = 'default';
+  searchQuery = '';
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+  document.getElementById('sortSelect').value = 'default';
+  renderProducts();
+}
+</script>
+</body>
+</html>
